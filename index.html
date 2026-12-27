@@ -98,6 +98,19 @@
       font-weight: 600;
       font-size: 0.9rem;
       color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .saved-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #166534;
+      background: #dcfce7;
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: none;
     }
 
     .config-content { margin-top: 12px; }
@@ -131,7 +144,7 @@
     }
 
     .btn-small {
-      padding: 8px 10px;
+      padding: 8px 12px;
       font-size: 0.82rem;
       background: #e2e8f0;
       color: var(--text);
@@ -141,6 +154,25 @@
       font-weight: 600;
       flex: none;
       min-width: auto;
+    }
+
+    .btn-save {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-save:hover { background: var(--primary-hover); }
+
+    .btn-danger-outline {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .config-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
     }
 
     .form-group { margin-bottom: 14px; }
@@ -229,10 +261,7 @@
       display: none;
     }
 
-    .plan-section {
-      margin-bottom: 12px;
-    }
-
+    .plan-section { margin-bottom: 12px; }
     .plan-section:last-child { margin-bottom: 0; }
 
     .plan-section h3 {
@@ -312,26 +341,33 @@
 </head>
 <body>
   <div class="container">
-    <!-- Encabezado del consultorio para pantalla e impresión -->
-    <header class="clinic-header">
+    <!-- Encabezado personalizable del consultorio (visible en pantalla e impresión) -->
+    <header class="clinic-header" id="clinicHeader">
       <img id="logoPreview" class="clinic-logo" alt="Logo del consultorio" />
       <div class="clinic-info">
-        <h2 id="clinicNameDisplay">Consultorio Médico — Dr. Jorge Carlos Ku Valencia</h2>
-        <p id="clinicSubtitleDisplay">Ginecología y Obstetricia · Cozumel, Quintana Roo</p>
+        <h2 id="clinicNameDisplay">Consultorio Médico</h2>
+        <p id="clinicSubtitleDisplay">Configura tu nombre, especialidad, dirección y logo en el panel inferior</p>
       </div>
     </header>
 
-    <!-- Configuración editable y persistente del consultorio -->
-    <details class="config-box no-print">
-      <summary>⚙️ Configurar nombre y logo del consultorio</summary>
+    <!-- Panel de configuración personalizable por cada usuario -->
+    <details class="config-box no-print" id="configPanel">
+      <summary>
+        <span>⚙️ Configurar mis datos de consultorio y logo</span>
+        <span class="saved-badge" id="savedBadge">✓ Guardado en este dispositivo</span>
+      </summary>
       <div class="config-content">
         <div class="form-group">
-          <label for="clinicNameInput">Nombre del consultorio / médico</label>
-          <input type="text" id="clinicNameInput" placeholder="Ej: Consultorio Médico — Dr. Jorge Carlos Ku Valencia" />
+          <label for="clinicNameInput">Nombre del médico / consultorio</label>
+          <input type="text" id="clinicNameInput" placeholder="Ej: Dr. Juan Pérez — Consultorio Médico" />
         </div>
         <div class="form-group">
-          <label for="clinicSubtitleInput">Subtítulo / dirección / teléfono</label>
-          <input type="text" id="clinicSubtitleInput" placeholder="Ej: Ginecología y Obstetricia · Cozumel, Q. Roo" />
+          <label for="clinicSubtitleInput">Subtítulo 1 (especialidad / cédula)</label>
+          <input type="text" id="clinicSubtitleInput" placeholder="Ej: Endocrinología / Medicina General · Céd. Prof. 1234567" />
+        </div>
+        <div class="form-group">
+          <label for="clinicContactInput">Subtítulo 2 (dirección / teléfono / ciudad)</label>
+          <input type="text" id="clinicContactInput" placeholder="Ej: Av. Principal #100 · Tel: 999 000 0000" />
         </div>
         <div class="form-group">
           <label>Logo del consultorio (PNG o JPG)</label>
@@ -340,6 +376,10 @@
             <input type="file" id="logoInput" class="file-input-hidden" accept="image/*" />
             <button type="button" class="btn-small" onclick="quitarLogo()">Quitar logo</button>
           </div>
+        </div>
+        <div class="config-actions">
+          <button type="button" class="btn-small btn-save" onclick="guardarManualmente()">Guardar datos ahora</button>
+          <button type="button" class="btn-small btn-danger-outline" onclick="restablecerDatosConsultorio()">Borrar datos guardados</button>
         </div>
       </div>
     </details>
@@ -430,23 +470,44 @@
     const STORAGE_KEYS = {
       name: "tiroides_clinic_name",
       subtitle: "tiroides_clinic_subtitle",
+      contact: "tiroides_clinic_contact",
       logo: "tiroides_clinic_logo"
     };
 
-    const DEFAULT_NAME = "Consultorio Médico — Dr. Jorge Carlos Ku Valencia";
-    const DEFAULT_SUBTITLE = "Ginecología y Obstetricia · Cozumel, Quintana Roo";
-
     let ultimoResumenTexto = "";
 
+    function mostrarAvisoGuardado() {
+      const badge = document.getElementById("savedBadge");
+      badge.style.display = "inline-block";
+      clearTimeout(window._savedTimer);
+      window._savedTimer = setTimeout(() => {
+        badge.style.display = "none";
+      }, 2200);
+    }
+
+    function actualizarEncabezado() {
+      const name = document.getElementById("clinicNameInput").value.trim();
+      const subtitle = document.getElementById("clinicSubtitleInput").value.trim();
+      const contact = document.getElementById("clinicContactInput").value.trim();
+
+      document.getElementById("clinicNameDisplay").textContent = name || "Consultorio Médico";
+
+      const lineasSubtitulo = [subtitle, contact].filter(Boolean).join(" · ");
+      document.getElementById("clinicSubtitleDisplay").textContent =
+        lineasSubtitulo || "Configura tu nombre, especialidad, dirección y logo en el panel inferior";
+    }
+
     function cargarDatosConsultorio() {
-      const savedName = localStorage.getItem(STORAGE_KEYS.name) || DEFAULT_NAME;
-      const savedSubtitle = localStorage.getItem(STORAGE_KEYS.subtitle) || DEFAULT_SUBTITLE;
+      const savedName = localStorage.getItem(STORAGE_KEYS.name) || "";
+      const savedSubtitle = localStorage.getItem(STORAGE_KEYS.subtitle) || "";
+      const savedContact = localStorage.getItem(STORAGE_KEYS.contact) || "";
       const savedLogo = localStorage.getItem(STORAGE_KEYS.logo);
 
       document.getElementById("clinicNameInput").value = savedName;
       document.getElementById("clinicSubtitleInput").value = savedSubtitle;
-      document.getElementById("clinicNameDisplay").textContent = savedName;
-      document.getElementById("clinicSubtitleDisplay").textContent = savedSubtitle;
+      document.getElementById("clinicContactInput").value = savedContact;
+
+      actualizarEncabezado();
 
       const logoImg = document.getElementById("logoPreview");
       if (savedLogo) {
@@ -455,18 +516,29 @@
       } else {
         logoImg.style.display = "none";
       }
+
+      // Si el usuario aún no ha guardado ningún dato, abrir el panel automáticamente la primera vez
+      if (!savedName && !savedSubtitle && !savedContact && !savedLogo) {
+        document.getElementById("configPanel").open = true;
+      }
+    }
+
+    function guardarCampo(key, value) {
+      localStorage.setItem(key, value);
+      actualizarEncabezado();
+      mostrarAvisoGuardado();
     }
 
     document.getElementById("clinicNameInput").addEventListener("input", (e) => {
-      const val = e.target.value.trim() || DEFAULT_NAME;
-      document.getElementById("clinicNameDisplay").textContent = val;
-      localStorage.setItem(STORAGE_KEYS.name, e.target.value);
+      guardarCampo(STORAGE_KEYS.name, e.target.value);
     });
 
     document.getElementById("clinicSubtitleInput").addEventListener("input", (e) => {
-      const val = e.target.value.trim() || DEFAULT_SUBTITLE;
-      document.getElementById("clinicSubtitleDisplay").textContent = val;
-      localStorage.setItem(STORAGE_KEYS.subtitle, e.target.value);
+      guardarCampo(STORAGE_KEYS.subtitle, e.target.value);
+    });
+
+    document.getElementById("clinicContactInput").addEventListener("input", (e) => {
+      guardarCampo(STORAGE_KEYS.contact, e.target.value);
     });
 
     document.getElementById("logoInput").addEventListener("change", (e) => {
@@ -479,9 +551,19 @@
         const logoImg = document.getElementById("logoPreview");
         logoImg.src = dataUrl;
         logoImg.style.display = "block";
+        mostrarAvisoGuardado();
       };
       reader.readAsDataURL(file);
     });
+
+    function guardarManualmente() {
+      localStorage.setItem(STORAGE_KEYS.name, document.getElementById("clinicNameInput").value);
+      localStorage.setItem(STORAGE_KEYS.subtitle, document.getElementById("clinicSubtitleInput").value);
+      localStorage.setItem(STORAGE_KEYS.contact, document.getElementById("clinicContactInput").value);
+      actualizarEncabezado();
+      mostrarAvisoGuardado();
+      document.getElementById("configPanel").open = false;
+    }
 
     function quitarLogo() {
       localStorage.removeItem(STORAGE_KEYS.logo);
@@ -489,6 +571,22 @@
       logoImg.src = "";
       logoImg.style.display = "none";
       document.getElementById("logoInput").value = "";
+      mostrarAvisoGuardado();
+    }
+
+    function restablecerDatosConsultorio() {
+      localStorage.removeItem(STORAGE_KEYS.name);
+      localStorage.removeItem(STORAGE_KEYS.subtitle);
+      localStorage.removeItem(STORAGE_KEYS.contact);
+      localStorage.removeItem(STORAGE_KEYS.logo);
+
+      document.getElementById("clinicNameInput").value = "";
+      document.getElementById("clinicSubtitleInput").value = "";
+      document.getElementById("clinicContactInput").value = "";
+      document.getElementById("logoPreview").src = "";
+      document.getElementById("logoPreview").style.display = "none";
+      document.getElementById("logoInput").value = "";
+      actualizarEncabezado();
     }
 
     function estadoHormona(valor, min, max) {
@@ -732,6 +830,10 @@
       const plan = obtenerPlanClinico(clavePlan, pesoVal);
       const fecha = new Date().toLocaleDateString("es-MX");
       const consultorio = document.getElementById("clinicNameDisplay").textContent;
+      const subtitulos = [
+        document.getElementById("clinicSubtitleInput").value.trim(),
+        document.getElementById("clinicContactInput").value.trim()
+      ].filter(Boolean).join(" · ");
 
       box.className = `result ${clase}`;
       box.style.display = "block";
@@ -763,6 +865,7 @@
 
       ultimoResumenTexto =
         `*${consultorio}*\n` +
+        (subtitulos ? `${subtitulos}\n` : "") +
         `*Resultado de Perfil Tiroideo*\n` +
         (paciente ? `Paciente: ${paciente}\n` : "") +
         `Fecha: ${fecha}\n` +
