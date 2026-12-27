@@ -56,6 +56,39 @@
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
 
+    /* Banner de nueva versión disponible */
+    .update-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-update {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      flex: none;
+      min-width: auto;
+    }
+
+    .btn-update:hover {
+      background: #1d4ed8;
+    }
+
     .install-banner {
       display: none;
       align-items: center;
@@ -397,6 +430,12 @@
 </head>
 <body>
   <div class="container">
+    <!-- Aviso de nueva versión disponible -->
+    <div id="updateBanner" class="update-banner no-print">
+      <span>🔄 Hay una <strong>nueva versión disponible</strong> de la app.</span>
+      <button id="updateBtn" class="btn-update" type="button">Actualizar ahora</button>
+    </div>
+
     <!-- Botón de instalación PWA -->
     <div id="installBanner" class="install-banner no-print">
       <span>📲 Instala <strong>Tiroides Calc</strong> en tu dispositivo para usarla como app y sin conexión.</span>
@@ -478,7 +517,6 @@
       </div>
     </div>
 
-    <!-- Nuevo panel clínico: Embarazo y comorbilidades -->
     <div class="clinical-box no-print">
       <div class="clinical-box-title">Condiciones clínicas y comorbilidades (para ajustar tratamiento y dosis)</div>
       <div class="form-group">
@@ -537,12 +575,54 @@
   </div>
 
   <script>
+    // Registro del Service Worker + detección de nueva versión con botón manual
+    let newWorker = null;
+    const updateBanner = document.getElementById("updateBanner");
+    const updateBtn = document.getElementById("updateBtn");
+
+    function mostrarBannerActualizacion(worker) {
+      newWorker = worker;
+      updateBanner.style.display = "flex";
+    }
+
+    updateBtn.addEventListener("click", () => {
+      if (newWorker) {
+        newWorker.postMessage({ action: "skipWaiting" });
+      } else {
+        window.location.reload();
+      }
+    });
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          reg.update();
+
+          if (reg.waiting) {
+            mostrarBannerActualizacion(reg.waiting);
+          }
+
+          reg.addEventListener("updatefound", () => {
+            const installing = reg.installing;
+            if (!installing) return;
+            installing.addEventListener("statechange", () => {
+              if (installing.state === "installed" && navigator.serviceWorker.controller) {
+                mostrarBannerActualizacion(installing);
+              }
+            });
+          });
+        }).catch(() => {});
+      });
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
       });
     }
 
+    // Instalación PWA
     let deferredPrompt = null;
     const installBanner = document.getElementById("installBanner");
     const installBtn = document.getElementById("installBtn");
@@ -700,13 +780,8 @@
         ? `${Math.round(peso * factor)} mcg/día (${factor} mcg/kg/día para ${peso} kg)`
         : `${factor} mcg/kg/día`;
 
-      const plan = {
-        tratamiento: [],
-        toma: [],
-        estudios: []
-      };
+      const plan = { tratamiento: [], toma: [], estudios: [] };
 
-      // ---- NORMAL ----
       if (clave === "normal") {
         plan.tratamiento.push("No requiere tratamiento farmacológico tiroideo.");
         if (embarazada && tshVal > 2.5) {
@@ -720,11 +795,8 @@
         return plan;
       }
 
-      // ---- HIPOTIROIDISMO ----
       if (clave === "hipo_subclinico_leve" || clave === "hipo_subclinico_severo" || clave === "hipo_manifiesto") {
-        const requiereInicio =
-          clave !== "hipo_subclinico_leve" ||
-          embarazada || embarazo === "deseo" || antiTpo || dislipidemia;
+        const requiereInicio = clave !== "hipo_subclinico_leve" || embarazada || embarazo === "deseo" || antiTpo || dislipidemia;
 
         if (requiereInicio) {
           plan.tratamiento.push("Fármaco de elección: Levotiroxina sódica vía oral.");
@@ -754,12 +826,10 @@
         return plan;
       }
 
-      // ---- HIPERTIROIDISMO ----
       if (clave === "hiper_subclinico_leve" || clave === "hiper_subclinico_severo" || clave === "hiper_manifiesto") {
         if (clave === "hiper_subclinico_leve" && !esMayor65 && !cardiopatia && !osteoporosis && !embarazada) {
           plan.tratamiento.push("Vigilancia clínica y repetir perfil tiroideo en 6–12 semanas para confirmar persistencia.");
         } else {
-          // Selección de antitiroideo según embarazo y hepatopatía
           if (embarazo === "t1") {
             plan.tratamiento.push("Embarazo (1.er trimestre): antitiroideo preferente Propiltiouracilo (PTU) a dosis mínima eficaz según criterio de endocrinólogo/obstetra (evitar Metimazol en 1.er trimestre por riesgo teratogénico).");
           } else if (embarazo === "t23") {
@@ -774,7 +844,6 @@
           }
         }
 
-        // Selección de betabloqueador según asma/EPOC
         if (asma) {
           plan.tratamiento.push("Asma / EPOC: EVITAR betabloqueadores no selectivos (propranolol). Si se requiere control de frecuencia cardíaca, valorar calcioantagonista no dihidropiridínico (ej. diltiazem) o betabloqueador cardioselectivo con extrema precaución.");
         } else {
@@ -805,7 +874,6 @@
         return plan;
       }
 
-      // ---- ALTERACIÓN PERIFÉRICA AISLADA ----
       plan.tratamiento.push("No iniciar tratamiento definitivo hasta confirmar con un nuevo estudio y descartar interferencias (ej. biotina) o causas centrales.");
       plan.tratamiento.push("Valoración conjunta con Endocrinología / Medicina Interna.");
       plan.toma.push("No suspender medicación actual sin indicación médica.");
@@ -906,12 +974,7 @@
       const etiquetasClinicas = [];
       if (!isNaN(edad)) etiquetasClinicas.push(`${edad} años`);
       if (!isNaN(peso)) etiquetasClinicas.push(`${peso} kg`);
-      const mapaEmb = {
-        t1: "Embarazo 1.er trim.",
-        t23: "Embarazo 2.º–3.er trim.",
-        deseo: "Deseo gestacional",
-        lactancia: "Lactancia"
-      };
+      const mapaEmb = { t1: "Embarazo 1.er trim.", t23: "Embarazo 2.º–3.er trim.", deseo: "Deseo gestacional", lactancia: "Lactancia" };
       if (mapaEmb[embarazo]) etiquetasClinicas.push(mapaEmb[embarazo]);
       if (cardiopatia) etiquetasClinicas.push("Cardiopatía");
       if (asma) etiquetasClinicas.push("Asma/EPOC");
@@ -920,16 +983,10 @@
       if (antiTpo) etiquetasClinicas.push("Anti-TPO (+)");
       if (dislipidemia) etiquetasClinicas.push("Dislipidemia/síntomas");
 
-      const plan = obtenerPlanPersonalizado(clavePlan, {
-        edad, peso, embarazo, cardiopatia, asma, osteoporosis, hepatopatia, antiTpo, dislipidemia, tshVal
-      });
-
+      const plan = obtenerPlanPersonalizado(clavePlan, { edad, peso, embarazo, cardiopatia, asma, osteoporosis, hepatopatia, antiTpo, dislipidemia, tshVal });
       const fecha = new Date().toLocaleDateString("es-MX");
       const consultorio = document.getElementById("clinicNameDisplay").textContent;
-      const subtitulos = [
-        document.getElementById("clinicSubtitleInput").value.trim(),
-        document.getElementById("clinicContactInput").value.trim()
-      ].filter(Boolean).join(" · ");
+      const subtitulos = [document.getElementById("clinicSubtitleInput").value.trim(), document.getElementById("clinicContactInput").value.trim()].filter(Boolean).join(" · ");
 
       box.className = `result ${clase}`;
       box.style.display = "block";
