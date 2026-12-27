@@ -49,7 +49,7 @@
 
     .container {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       background: var(--card);
       border-radius: 14px;
       padding: 24px;
@@ -216,15 +216,17 @@
       margin-bottom: 6px;
     }
 
-    input[type="number"], input[type="text"] {
+    input[type="number"], input[type="text"], select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 1rem;
+      background: #fff;
+      color: var(--text);
     }
 
-    input:focus {
+    input:focus, select:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
@@ -234,6 +236,50 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .clinical-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .clinical-box-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .checks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
     }
 
     .buttons {
@@ -275,6 +321,22 @@
 
     .result h2 { margin: 0 0 8px; font-size: 1.18rem; }
     .result p { margin: 5px 0; font-size: 0.92rem; line-height: 1.45; }
+
+    .tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
 
     .plan-card {
       margin-top: 14px;
@@ -320,8 +382,8 @@
       line-height: 1.4;
     }
 
-    @media (max-width: 480px) {
-      .row { grid-template-columns: 1fr; }
+    @media (max-width: 560px) {
+      .row, .row-3, .checks-grid { grid-template-columns: 1fr; }
     }
 
     @media print {
@@ -335,7 +397,7 @@
 </head>
 <body>
   <div class="container">
-    <!-- Botón de instalación PWA (aparece automáticamente en Android/Windows/Mac cuando se sirve por HTTPS) -->
+    <!-- Botón de instalación PWA -->
     <div id="installBanner" class="install-banner no-print">
       <span>📲 Instala <strong>Tiroides Calc</strong> en tu dispositivo para usarla como app y sin conexión.</span>
       <button id="installBtn" class="btn-install" type="button">Instalar App</button>
@@ -383,20 +445,24 @@
     </details>
 
     <h1>Calculadora de Perfil Tiroideo</h1>
-    <p class="subtitle no-print">Ingresa TSH (obligatorio) y opcionalmente T4 Libre y T3 Libre para obtener el diagnóstico, sugerencia de tratamiento, recomendaciones de toma y estudios de gabinete.</p>
+    <p class="subtitle no-print">Ingresa los datos de laboratorio y las características clínicas del paciente para ajustar automáticamente la sugerencia terapéutica.</p>
 
     <div class="form-group no-print">
       <label for="paciente">Nombre del paciente (opcional)</label>
       <input type="text" id="paciente" placeholder="Ej: María Pérez" />
     </div>
 
-    <div class="row no-print">
+    <div class="row-3 no-print">
       <div class="form-group">
         <label for="tsh">TSH (mUI/L) *</label>
         <input type="number" id="tsh" step="0.01" min="0" placeholder="Ej: 2.15" />
       </div>
       <div class="form-group">
-        <label for="peso">Peso (kg) — opcional para dosis</label>
+        <label for="edad">Edad (años)</label>
+        <input type="number" id="edad" step="1" min="0" max="120" placeholder="Ej: 34" />
+      </div>
+      <div class="form-group">
+        <label for="peso">Peso (kg)</label>
         <input type="number" id="peso" step="0.1" min="1" placeholder="Ej: 68" />
       </div>
     </div>
@@ -409,6 +475,29 @@
       <div class="form-group">
         <label for="t3l">T3 Libre (pg/mL) — opcional</label>
         <input type="number" id="t3l" step="0.01" min="0" placeholder="Ref: 2.30 – 4.20" />
+      </div>
+    </div>
+
+    <!-- Nuevo panel clínico: Embarazo y comorbilidades -->
+    <div class="clinical-box no-print">
+      <div class="clinical-box-title">Condiciones clínicas y comorbilidades (para ajustar tratamiento y dosis)</div>
+      <div class="form-group">
+        <label for="embarazo">Estado de embarazo / lactancia</label>
+        <select id="embarazo">
+          <option value="no">No embarazada / No aplica</option>
+          <option value="t1">Embarazo — 1.er trimestre</option>
+          <option value="t23">Embarazo — 2.º o 3.er trimestre</option>
+          <option value="deseo">Deseo gestacional / Fertilidad</option>
+          <option value="lactancia">Lactancia materna</option>
+        </select>
+      </div>
+      <div class="checks-grid">
+        <label class="check-item"><input type="checkbox" id="cCardiopatia" /> Cardiopatía / arritmia</label>
+        <label class="check-item"><input type="checkbox" id="cAsma" /> Asma / EPOC severo</label>
+        <label class="check-item"><input type="checkbox" id="cOsteoporosis" /> Osteoporosis / riesgo fractura</label>
+        <label class="check-item"><input type="checkbox" id="cHepatopatia" /> Hepatopatía</label>
+        <label class="check-item"><input type="checkbox" id="cAntiTpo" /> Anticuerpos anti-TPO (+)</label>
+        <label class="check-item"><input type="checkbox" id="cDislipidemia" /> Dislipidemia / síntomas</label>
       </div>
     </div>
 
@@ -443,19 +532,17 @@
     </table>
 
     <p class="note">
-      * Referencias usadas por defecto: T4 Libre (0.80 – 1.80 ng/dL) y T3 Libre (2.30 – 4.20 pg/mL). Puedes ajustar todos los límites en la variable <code>RANGOS</code> del código. Esta herramienta es de apoyo orientativo y toda dosis, prescripción o estudio debe individualizarse según el criterio médico, edad, embarazo y comorbilidades del paciente.
+      * Referencias usadas por defecto: T4 Libre (0.80 – 1.80 ng/dL) y T3 Libre (2.30 – 4.20 pg/mL). Puedes ajustar todos los límites en la variable <code>RANGOS</code> del código. Esta herramienta es de apoyo orientativo y toda dosis, prescripción o estudio debe individualizarse según el criterio médico y el contexto clínico del paciente.
     </p>
   </div>
 
   <script>
-    // Registro del Service Worker para habilitar instalación PWA y uso sin conexión
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
 
-    // Manejo del botón "Instalar App" (Android, Windows y macOS Chromium)
     let deferredPrompt = null;
     const installBanner = document.getElementById("installBanner");
     const installBtn = document.getElementById("installBtn");
@@ -508,16 +595,13 @@
       const badge = document.getElementById("savedBadge");
       badge.style.display = "inline-block";
       clearTimeout(window._savedTimer);
-      window._savedTimer = setTimeout(() => {
-        badge.style.display = "none";
-      }, 2200);
+      window._savedTimer = setTimeout(() => { badge.style.display = "none"; }, 2200);
     }
 
     function actualizarEncabezado() {
       const name = document.getElementById("clinicNameInput").value.trim();
       const subtitle = document.getElementById("clinicSubtitleInput").value.trim();
       const contact = document.getElementById("clinicContactInput").value.trim();
-
       document.getElementById("clinicNameDisplay").textContent = name || "Consultorio Médico";
       const lineasSubtitulo = [subtitle, contact].filter(Boolean).join(" · ");
       document.getElementById("clinicSubtitleDisplay").textContent =
@@ -533,7 +617,6 @@
       document.getElementById("clinicNameInput").value = savedName;
       document.getElementById("clinicSubtitleInput").value = savedSubtitle;
       document.getElementById("clinicContactInput").value = savedContact;
-
       actualizarEncabezado();
 
       const logoImg = document.getElementById("logoPreview");
@@ -564,10 +647,9 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const dataUrl = reader.result;
-        localStorage.setItem(STORAGE_KEYS.logo, dataUrl);
+        localStorage.setItem(STORAGE_KEYS.logo, reader.result);
         const logoImg = document.getElementById("logoPreview");
-        logoImg.src = dataUrl;
+        logoImg.src = reader.result;
         logoImg.style.display = "block";
         mostrarAvisoGuardado();
       };
@@ -594,12 +676,9 @@
 
     function restablecerDatosConsultorio() {
       Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
-      document.getElementById("clinicNameInput").value = "";
-      document.getElementById("clinicSubtitleInput").value = "";
-      document.getElementById("clinicContactInput").value = "";
+      ["clinicNameInput", "clinicSubtitleInput", "clinicContactInput", "logoInput"].forEach(id => document.getElementById(id).value = "");
       document.getElementById("logoPreview").src = "";
       document.getElementById("logoPreview").style.display = "none";
-      document.getElementById("logoInput").value = "";
       actualizarEncabezado();
     }
 
@@ -610,66 +689,152 @@
       return "normal";
     }
 
-    function obtenerPlanClinico(clave, pesoKg) {
-      const dosisCompleta = !isNaN(pesoKg) && pesoKg > 0
-        ? `Aprox. ${Math.round(pesoKg * 1.6)} mcg/día (calculado a 1.6 mcg/kg/día para peso de ${pesoKg} kg).`
-        : "1.6 mcg/kg/día en adultos jóvenes sin cardiopatía (dosis habitual 50–125 mcg/día).";
+    function obtenerPlanPersonalizado(clave, ctx) {
+      const { edad, peso, embarazo, cardiopatia, asma, osteoporosis, hepatopatia, antiTpo, dislipidemia, tshVal } = ctx;
+      const esAdultoMayor = !isNaN(edad) && edad >= 60;
+      const esMayor65 = !isNaN(edad) && edad >= 65;
+      const embarazada = embarazo === "t1" || embarazo === "t23";
+      const altoRiesgoHipo = cardiopatia || esAdultoMayor;
 
-      const planes = {
-        normal: {
-          tratamiento: ["No requiere tratamiento farmacológico tiroideo.", "Mantener seguimiento rutinario según edad, embarazo o factores de riesgo."],
-          toma: ["No aplica medicación.", "Si ya toma levotiroxina en control, continuar con su misma dosis y horario."],
-          estudios: ["Ningún estudio de gabinete urgente requerido si no hay nódulos palpables ni bocio.", "Control de TSH en 6–12 meses solo si existen síntomas o antecedentes familiares."]
-        },
-        hipo_subclinico_leve: {
-          tratamiento: ["Valorar observación y repetir TSH + T4L en 6–12 semanas antes de iniciar fármaco.", "Considerar inicio de Levotiroxina (25–50 mcg/día vía oral) si hay síntomas, embarazo, deseo gestacional, anticuerpos anti-TPO positivos o dislipidemia."],
-          toma: ["Tomar en ayunas, 30 a 60 minutos antes del desayuno, solo con agua simple.", "Separar al menos 4 horas de calcio, hierro, antiácidos, omeprazol o soya.", "No suspender ni modificar la dosis sin control médico."],
-          estudios: ["Ultrasonido (ecografía) de tiroides con Doppler en caso de bocio o sospecha de tiroiditis.", "Laboratorio complementario: anticuerpos anti-TPO y perfil de lípidos."]
-        },
-        hipo_subclinico_severo: {
-          tratamiento: ["Se recomienda iniciar Levotiroxina vía oral (generalmente 25–50 mcg/día e ir titulando, o 1.6 mcg/kg/día en pacientes jóvenes sanos).", `Referencia de dosis plena: ${dosisCompleta}`, "En adultos mayores o con cardiopatía, iniciar con 12.5–25 mcg/día y ajustar cada 4–6 semanas."],
-          toma: ["Tomar todos los días en ayunas, 30 a 60 minutos antes del desayuno, con agua simple.", "Evitar café, leche, calcio, hierro, multivitamínicos o antiácidos por lo menos 4 horas después.", "Control de TSH y T4 Libre en 6–8 semanas para ajuste de dosis."],
-          estudios: ["Ultrasonido (ecografía) de tiroides con Doppler color.", "Laboratorio complementario: anticuerpos anti-TPO y anti-tiroglobulina, biometría hemática y perfil lipídico."]
-        },
-        hipo_manifiesto: {
-          tratamiento: ["Tratamiento de elección: Levotiroxina sódica vía oral.", `Dosis sugerida de referencia: ${dosisCompleta}`, "En mayores de 60 años o con cardiopatía isquémica, iniciar bajo (12.5–25 mcg/día) y titular gradualmente cada 4–6 semanas."],
-          toma: ["Ingerir en ayunas estrictas, 30 a 60 minutos antes del primer alimento, únicamente con agua.", "Separar 4 horas de hierro, calcio, antiácidos, colestiramina o inhibidores de bomba de protones.", "Mantener misma marca y horario constante; repetir TSH y T4L a las 6–8 semanas."],
-          estudios: ["Ultrasonido (ecografía) de tiroides con Doppler color.", "Electrocardiograma (ECG) si hay bradicardia, edad avanzada o riesgo cardiovascular.", "Laboratorio complementario: anticuerpos anti-TPO, perfil de lípidos y biometría hemática."]
-        },
-        hiper_subclinico_leve: {
-          tratamiento: ["Vigilancia clínica y repetir perfil tiroideo en 6–12 semanas para confirmar persistencia.", "Valorar betabloqueador (ej. propranolol 10–20 mg c/8–12 h o atenolol 25 mg/día) si hay palpitaciones o temblor, salvo contraindicación."],
-          toma: ["Si se indica betabloqueador, tomar con o después de los alimentos a la misma hora.", "Evitar estimulantes (cafeína excesiva, bebidas energéticas) y medicamentos con yodo."],
-          estudios: ["Ultrasonido (ecografía) de tiroides con Doppler color.", "Considerar gammagrama tiroideo (Tc-99m o I-123) si la supresión persiste o hay nódulos.", "Electrocardiograma (ECG) en adultos mayores o con riesgo de fibrilación auricular."]
-        },
-        hiper_subclinico_severo: {
-          tratamiento: ["Valorar tratamiento antitiroideo (ej. Metimazol 5–10 mg/día o ajuste por especialista) especialmente en mayores de 65 años, osteoporosis o cardiopatía.", "Considerar betabloqueador (ej. propranolol 10–40 mg c/8 h) para control de síntomas adrenérgicos."],
-          toma: ["Metimazol: puede tomarse con alimentos para reducir molestias gástricas, preferiblemente a la misma hora.", "Vigilar y reportar de inmediato fiebre, dolor de garganta, úlceras bucales o coloración amarilla en piel/ojos."],
-          estudios: ["Ultrasonido (ecografía) de tiroides con Doppler color.", "Gammagrama tiroideo con captación de yodo/tecnecio para diferenciar causa.", "Electrocardiograma (ECG) y densitometría ósea si existe factor de riesgo.", "Laboratorio: TRAb, biometría hemática y pruebas de función hepática."]
-        },
-        hiper_manifiesto: {
-          tratamiento: ["Antitiroideo de elección: Metimazol vía oral (10–30 mg/día según severidad). En 1.er trimestre de embarazo preferir PTU según criterio de especialista.", "Control sintomático con betabloqueador (ej. propranolol 20–40 mg c/6–8 h o atenolol 25–50 mg/día) si no hay contraindicación."],
-          toma: ["Tomar Metimazol preferiblemente con alimentos y a la misma hora cada día.", "Acudir a urgencias si presenta fiebre alta, odinofagia intensa o ictericia.", "Repetir T4 Libre y T3 Libre cada 4–6 semanas al inicio del tratamiento."],
-          estudios: ["Ultrasonido (ecografía) de tiroides con Doppler color.", "Gammagrama tiroideo (Tc-99m o I-123) si no hay embarazo ni lactancia.", "Electrocardiograma (ECG) para descartar arritmias.", "Laboratorio: TRAb, biometría hemática basal y pruebas de función hepática."]
-        },
-        alteracion_periferica: {
-          tratamiento: ["No iniciar tratamiento definitivo hasta confirmar con un nuevo estudio y descartar interferencias.", "Valoración conjunta con Endocrinología / Medicina Interna."],
-          toma: ["No suspender medicación actual sin indicación médica.", "Evitar suplementos con biotina 48–72 horas antes de repetir los análisis."],
-          estudios: ["Repetir perfil tiroideo completo (TSH, T4L, T3L y T4 total) en otro laboratorio de referencia.", "Ultrasonido de tiroides si hay hallazgos palpatorios.", "Valorar RM de hipófisis/silla turca únicamente si se confirma patrón central."]
-        }
+      const calcDosis = (factor) => (!isNaN(peso) && peso > 0)
+        ? `${Math.round(peso * factor)} mcg/día (${factor} mcg/kg/día para ${peso} kg)`
+        : `${factor} mcg/kg/día`;
+
+      const plan = {
+        tratamiento: [],
+        toma: [],
+        estudios: []
       };
 
-      return planes[clave] || planes.normal;
+      // ---- NORMAL ----
+      if (clave === "normal") {
+        plan.tratamiento.push("No requiere tratamiento farmacológico tiroideo.");
+        if (embarazada && tshVal > 2.5) {
+          plan.tratamiento.push("Nota en embarazo: aunque la TSH esté en rango general adulto, valorar meta específica del trimestre y anticuerpos anti-TPO.");
+        }
+        plan.toma.push("No aplica medicación. Si ya toma levotiroxina en control, continuar con su misma dosis y horario.");
+        plan.estudios.push("No se requieren estudios de gabinete urgentes si no hay bocio ni nódulos palpables.");
+        if (antiTpo || embarazo === "deseo" || embarazada) {
+          plan.estudios.push("Seguimiento de TSH según trimestre o protocolo obstétrico si hay anti-TPO (+).");
+        }
+        return plan;
+      }
+
+      // ---- HIPOTIROIDISMO ----
+      if (clave === "hipo_subclinico_leve" || clave === "hipo_subclinico_severo" || clave === "hipo_manifiesto") {
+        const requiereInicio =
+          clave !== "hipo_subclinico_leve" ||
+          embarazada || embarazo === "deseo" || antiTpo || dislipidemia;
+
+        if (requiereInicio) {
+          plan.tratamiento.push("Fármaco de elección: Levotiroxina sódica vía oral.");
+          if (altoRiesgoHipo) {
+            plan.tratamiento.push(`Precaución por ${cardiopatia ? "cardiopatía" : ""}${cardiopatia && esAdultoMayor ? " y " : ""}${esAdultoMayor ? "edad ≥60 años" : ""}: iniciar con dosis baja (12.5–25 mcg/día) y titular gradualmente cada 4–6 semanas.`);
+          } else if (embarazada || embarazo === "deseo") {
+            plan.tratamiento.push(`Embarazo / fertilidad: priorizar control estricto de TSH. Dosis de referencia orientativa en hipotiroidismo manifiesto: ${calcDosis(1.6)} (en subclínico leve suele iniciarse con 25–50 mcg/día).`);
+          } else if (clave === "hipo_subclinico_leve") {
+            plan.tratamiento.push("Por perfil de riesgo/síntomas, considerar iniciar Levotiroxina 25–50 mcg/día y reevaluar en 6–8 semanas.");
+          } else {
+            plan.tratamiento.push(`Dosis de referencia en adultos jóvenes sin cardiopatía: ${calcDosis(1.6)} (habitual 50–125 mcg/día; o iniciar 25–50 mcg/día en subclínico severo y titular).`);
+          }
+        } else {
+          plan.tratamiento.push("Vigilancia clínica y repetir TSH + T4 Libre en 6–12 semanas antes de iniciar fármaco.");
+          plan.tratamiento.push("En caso de iniciar posteriormente por persistencia o síntomas: Levotiroxina 25–50 mcg/día vía oral.");
+        }
+
+        plan.toma.push("Tomar en ayunas estrictas, 30–60 minutos antes del desayuno, únicamente con agua simple.");
+        plan.toma.push("Separar al menos 4 horas de hierro, calcio, multivitamínicos prenatales, antiácidos, omeprazol o soya.");
+        plan.toma.push(embarazada ? "Control de TSH cada 4–6 semanas durante la gestación." : "Control de TSH y T4 Libre en 6–8 semanas para ajuste de dosis.");
+
+        plan.estudios.push("Ultrasonido (ecografía) de tiroides con Doppler color.");
+        if (cardiopatia || esAdultoMayor) {
+          plan.estudios.push("Electrocardiograma (ECG) y vigilancia cardiovascular estrecha al titular dosis.");
+        }
+        plan.estudios.push("Laboratorio complementario: anticuerpos anti-TPO, perfil de lípidos y biometría hemática.");
+        return plan;
+      }
+
+      // ---- HIPERTIROIDISMO ----
+      if (clave === "hiper_subclinico_leve" || clave === "hiper_subclinico_severo" || clave === "hiper_manifiesto") {
+        if (clave === "hiper_subclinico_leve" && !esMayor65 && !cardiopatia && !osteoporosis && !embarazada) {
+          plan.tratamiento.push("Vigilancia clínica y repetir perfil tiroideo en 6–12 semanas para confirmar persistencia.");
+        } else {
+          // Selección de antitiroideo según embarazo y hepatopatía
+          if (embarazo === "t1") {
+            plan.tratamiento.push("Embarazo (1.er trimestre): antitiroideo preferente Propiltiouracilo (PTU) a dosis mínima eficaz según criterio de endocrinólogo/obstetra (evitar Metimazol en 1.er trimestre por riesgo teratogénico).");
+          } else if (embarazo === "t23") {
+            plan.tratamiento.push("Embarazo (2.º–3.er trimestre): valorar Metimazol vía oral a la dosis mínima eficaz para mantener T4L en el límite superior normal.");
+          } else if (embarazo === "lactancia") {
+            plan.tratamiento.push("Lactancia materna: Metimazol a dosis bajas (generalmente ≤20 mg/día) suele considerarse compatible, tomándolo inmediatamente después de amamantar.");
+          } else if (hepatopatia) {
+            plan.tratamiento.push("Precaución por hepatopatía: priorizar valoración por Endocrinología; evitar PTU por mayor riesgo de hepatotoxicidad y usar Metimazol solo bajo monitoreo hepático estricto o valorar otras opciones.");
+          } else {
+            const dosisMmi = clave === "hiper_manifiesto" ? "10–30 mg/día" : "5–10 mg/día";
+            plan.tratamiento.push(`Antitiroideo de elección: Metimazol vía oral (${dosisMmi} según severidad clínica y T4L/T3L).`);
+          }
+        }
+
+        // Selección de betabloqueador según asma/EPOC
+        if (asma) {
+          plan.tratamiento.push("Asma / EPOC: EVITAR betabloqueadores no selectivos (propranolol). Si se requiere control de frecuencia cardíaca, valorar calcioantagonista no dihidropiridínico (ej. diltiazem) o betabloqueador cardioselectivo con extrema precaución.");
+        } else {
+          plan.tratamiento.push("Control de síntomas (palpitaciones/temblor): betabloqueador (ej. propranolol 10–40 mg c/6–8 h o atenolol 25–50 mg/día), salvo contraindicación.");
+        }
+
+        if (osteoporosis || esMayor65) {
+          plan.tratamiento.push("Factor de riesgo óseo/edad ≥65: priorizar corrección de la supresión tiroidea para reducir riesgo de fibrilación auricular y pérdida de masa ósea.");
+        }
+
+        plan.toma.push("Tomar antitiroideo (Metimazol o PTU) preferiblemente con alimentos y a la misma hora cada día.");
+        plan.toma.push("Suspender y acudir a valoración inmediata si presenta fiebre alta, dolor de garganta severo, úlceras bucales o ictericia.");
+        plan.toma.push("Evitar suplementos con yodo, cafeína excesiva y estimulantes.");
+
+        plan.estudios.push("Ultrasonido (ecografía) de tiroides con Doppler color.");
+        if (embarazada || embarazo === "lactancia") {
+          plan.estudios.push("NO realizar gammagrama tiroideo ni yodo radiactivo (contraindicado en embarazo y lactancia).");
+        } else {
+          plan.estudios.push("Gammagrama tiroideo (Tc-99m o I-123) si la supresión persiste o hay nódulos.");
+        }
+        if (cardiopatia || esMayor65 || clave === "hiper_manifiesto") {
+          plan.estudios.push("Electrocardiograma (ECG) para descartar fibrilación auricular.");
+        }
+        if (osteoporosis || esMayor65) {
+          plan.estudios.push("Densitometría ósea.");
+        }
+        plan.estudios.push("Laboratorio: anticuerpos anti-receptor de TSH (TRAb), biometría hemática basal y pruebas de función hepática.");
+        return plan;
+      }
+
+      // ---- ALTERACIÓN PERIFÉRICA AISLADA ----
+      plan.tratamiento.push("No iniciar tratamiento definitivo hasta confirmar con un nuevo estudio y descartar interferencias (ej. biotina) o causas centrales.");
+      plan.tratamiento.push("Valoración conjunta con Endocrinología / Medicina Interna.");
+      plan.toma.push("No suspender medicación actual sin indicación médica.");
+      plan.toma.push("Evitar suplementos con biotina 48–72 horas antes de repetir análisis de laboratorio.");
+      plan.estudios.push("Repetir perfil tiroideo completo (TSH, T4L, T3L y T4 total) en otro laboratorio de referencia.");
+      plan.estudios.push("Ultrasonido de tiroides si hay hallazgos palpatorios.");
+      return plan;
     }
 
     function calcular() {
       const paciente = document.getElementById("paciente").value.trim();
       const tshVal = parseFloat(document.getElementById("tsh").value);
+      const edadRaw = document.getElementById("edad").value;
       const pesoRaw = document.getElementById("peso").value;
-      const pesoVal = pesoRaw !== "" ? parseFloat(pesoRaw) : NaN;
       const t4lRaw = document.getElementById("t4l").value;
       const t3lRaw = document.getElementById("t3l").value;
+
+      const edad = edadRaw !== "" ? parseInt(edadRaw, 10) : NaN;
+      const peso = pesoRaw !== "" ? parseFloat(pesoRaw) : NaN;
       const t4lVal = t4lRaw !== "" ? parseFloat(t4lRaw) : NaN;
       const t3lVal = t3lRaw !== "" ? parseFloat(t3lRaw) : NaN;
+
+      const embarazo = document.getElementById("embarazo").value;
+      const cardiopatia = document.getElementById("cCardiopatia").checked;
+      const asma = document.getElementById("cAsma").checked;
+      const osteoporosis = document.getElementById("cOsteoporosis").checked;
+      const hepatopatia = document.getElementById("cHepatopatia").checked;
+      const antiTpo = document.getElementById("cAntiTpo").checked;
+      const dislipidemia = document.getElementById("cDislipidemia").checked;
 
       const box = document.getElementById("resultado");
       const planBox = document.getElementById("planClinico");
@@ -738,7 +903,27 @@
         }
       }
 
-      const plan = obtenerPlanClinico(clavePlan, pesoVal);
+      const etiquetasClinicas = [];
+      if (!isNaN(edad)) etiquetasClinicas.push(`${edad} años`);
+      if (!isNaN(peso)) etiquetasClinicas.push(`${peso} kg`);
+      const mapaEmb = {
+        t1: "Embarazo 1.er trim.",
+        t23: "Embarazo 2.º–3.er trim.",
+        deseo: "Deseo gestacional",
+        lactancia: "Lactancia"
+      };
+      if (mapaEmb[embarazo]) etiquetasClinicas.push(mapaEmb[embarazo]);
+      if (cardiopatia) etiquetasClinicas.push("Cardiopatía");
+      if (asma) etiquetasClinicas.push("Asma/EPOC");
+      if (osteoporosis) etiquetasClinicas.push("Osteoporosis");
+      if (hepatopatia) etiquetasClinicas.push("Hepatopatía");
+      if (antiTpo) etiquetasClinicas.push("Anti-TPO (+)");
+      if (dislipidemia) etiquetasClinicas.push("Dislipidemia/síntomas");
+
+      const plan = obtenerPlanPersonalizado(clavePlan, {
+        edad, peso, embarazo, cardiopatia, asma, osteoporosis, hepatopatia, antiTpo, dislipidemia, tshVal
+      });
+
       const fecha = new Date().toLocaleDateString("es-MX");
       const consultorio = document.getElementById("clinicNameDisplay").textContent;
       const subtitulos = [
@@ -757,11 +942,12 @@
         <p><strong>Fecha:</strong> ${fecha}</p>
         <p><strong>TSH:</strong> ${tshVal.toFixed(2)} mUI/L — ${anormalidad}</p>
         ${detallePerifericas ? `<p><strong>Hormonas periféricas:</strong> ${detallePerifericas}</p>` : ""}
+        ${etiquetasClinicas.length ? `<div class="tags-list">${etiquetasClinicas.map(t => `<span class="tag-pill">${t}</span>`).join("")}</div>` : ""}
       `;
 
       planBox.innerHTML = `
         <div class="plan-section">
-          <h3>Sugerencia de tratamiento y dosis</h3>
+          <h3>Sugerencia de tratamiento personalizada</h3>
           <ul>${plan.tratamiento.map(item => `<li>${item}</li>`).join("")}</ul>
         </div>
         <div class="plan-section">
@@ -780,6 +966,7 @@
         `*Resultado de Perfil Tiroideo*\n` +
         (paciente ? `Paciente: ${paciente}\n` : "") +
         `Fecha: ${fecha}\n` +
+        (etiquetasClinicas.length ? `Perfil clínico: ${etiquetasClinicas.join(", ")}\n` : "") +
         `TSH: ${tshVal.toFixed(2)} mUI/L (${anormalidad})\n` +
         (detallePerifericas ? `${detallePerifericas}\n` : "") +
         `Interpretación: *${diagnostico}*\n\n` +
@@ -794,7 +981,11 @@
     }
 
     function limpiar() {
-      ["paciente", "peso", "tsh", "t4l", "t3l"].forEach(id => document.getElementById(id).value = "");
+      ["paciente", "edad", "peso", "tsh", "t4l", "t3l"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("embarazo").value = "no";
+      ["cCardiopatia", "cAsma", "cOsteoporosis", "cHepatopatia", "cAntiTpo", "cDislipidemia"].forEach(id => {
+        document.getElementById(id).checked = false;
+      });
       document.getElementById("resultado").style.display = "none";
       document.getElementById("resultado").innerHTML = "";
       document.getElementById("planClinico").style.display = "none";
