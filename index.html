@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calculadora de Perfil Tiroideo</title>
+
+  <!-- Configuración PWA para Android, Windows y macOS -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+
+  <!-- Configuración para instalar como app en iOS (Safari) y macOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tiroides Calc" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+
   <style>
     :root {
       --bg: #f4f7fb;
@@ -42,6 +54,34 @@
       border-radius: 14px;
       padding: 24px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-install {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      flex: none;
+      min-width: auto;
     }
 
     .clinic-header {
@@ -156,17 +196,9 @@
       min-width: auto;
     }
 
-    .btn-save {
-      background: var(--primary);
-      color: #fff;
-    }
-
+    .btn-save { background: var(--primary); color: #fff; }
     .btn-save:hover { background: var(--primary-hover); }
-
-    .btn-danger-outline {
-      background: #fee2e2;
-      color: #991b1b;
-    }
+    .btn-danger-outline { background: #fee2e2; color: #991b1b; }
 
     .config-actions {
       display: flex;
@@ -241,16 +273,8 @@
     .result.warn   { background: var(--warn-bg); color: var(--warn-text); }
     .result.danger { background: var(--danger-bg); color: var(--danger-text); }
 
-    .result h2 {
-      margin: 0 0 8px;
-      font-size: 1.18rem;
-    }
-
-    .result p {
-      margin: 5px 0;
-      font-size: 0.92rem;
-      line-height: 1.45;
-    }
+    .result h2 { margin: 0 0 8px; font-size: 1.18rem; }
+    .result p { margin: 5px 0; font-size: 0.92rem; line-height: 1.45; }
 
     .plan-card {
       margin-top: 14px;
@@ -263,20 +287,8 @@
 
     .plan-section { margin-bottom: 12px; }
     .plan-section:last-child { margin-bottom: 0; }
-
-    .plan-section h3 {
-      margin: 0 0 6px;
-      font-size: 0.98rem;
-      color: var(--primary);
-    }
-
-    .plan-section ul {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 0.9rem;
-      line-height: 1.45;
-    }
-
+    .plan-section h3 { margin: 0 0 6px; font-size: 0.98rem; color: var(--primary); }
+    .plan-section ul { margin: 0; padding-left: 18px; font-size: 0.9rem; line-height: 1.45; }
     .plan-section li { margin-bottom: 4px; }
 
     .action-buttons {
@@ -299,10 +311,7 @@
       text-align: left;
     }
 
-    th {
-      color: var(--muted);
-      font-weight: 600;
-    }
+    th { color: var(--muted); font-weight: 600; }
 
     .note {
       margin-top: 14px;
@@ -316,32 +325,22 @@
     }
 
     @media print {
-      body {
-        background: #ffffff;
-        padding: 0;
-      }
-      .container {
-        box-shadow: none;
-        max-width: 100%;
-        padding: 0;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .clinic-header {
-        display: flex !important;
-        border-bottom: 2px solid #0f766e;
-      }
-      .result, .plan-card {
-        border: 1px solid #cbd5e1;
-        break-inside: avoid;
-      }
+      body { background: #ffffff; padding: 0; }
+      .container { box-shadow: none; max-width: 100%; padding: 0; }
+      .no-print { display: none !important; }
+      .clinic-header { display: flex !important; border-bottom: 2px solid #0f766e; }
+      .result, .plan-card { border: 1px solid #cbd5e1; break-inside: avoid; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Encabezado personalizable del consultorio (visible en pantalla e impresión) -->
+    <!-- Botón de instalación PWA (aparece automáticamente en Android/Windows/Mac cuando se sirve por HTTPS) -->
+    <div id="installBanner" class="install-banner no-print">
+      <span>📲 Instala <strong>Tiroides Calc</strong> en tu dispositivo para usarla como app y sin conexión.</span>
+      <button id="installBtn" class="btn-install" type="button">Instalar App</button>
+    </div>
+
     <header class="clinic-header" id="clinicHeader">
       <img id="logoPreview" class="clinic-logo" alt="Logo del consultorio" />
       <div class="clinic-info">
@@ -350,7 +349,6 @@
       </div>
     </header>
 
-    <!-- Panel de configuración personalizable por cada usuario -->
     <details class="config-box no-print" id="configPanel">
       <summary>
         <span>⚙️ Configurar mis datos de consultorio y logo</span>
@@ -450,6 +448,36 @@
   </div>
 
   <script>
+    // Registro del Service Worker para habilitar instalación PWA y uso sin conexión
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // Manejo del botón "Instalar App" (Android, Windows y macOS Chromium)
+    let deferredPrompt = null;
+    const installBanner = document.getElementById("installBanner");
+    const installBtn = document.getElementById("installBtn");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBanner.style.display = "flex";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBanner.style.display = "none";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installBanner.style.display = "none";
+    });
+
     const RANGOS = {
       tsh: {
         normalMin: 0.37,
@@ -491,7 +519,6 @@
       const contact = document.getElementById("clinicContactInput").value.trim();
 
       document.getElementById("clinicNameDisplay").textContent = name || "Consultorio Médico";
-
       const lineasSubtitulo = [subtitle, contact].filter(Boolean).join(" · ");
       document.getElementById("clinicSubtitleDisplay").textContent =
         lineasSubtitulo || "Configura tu nombre, especialidad, dirección y logo en el panel inferior";
@@ -517,7 +544,6 @@
         logoImg.style.display = "none";
       }
 
-      // Si el usuario aún no ha guardado ningún dato, abrir el panel automáticamente la primera vez
       if (!savedName && !savedSubtitle && !savedContact && !savedLogo) {
         document.getElementById("configPanel").open = true;
       }
@@ -529,17 +555,9 @@
       mostrarAvisoGuardado();
     }
 
-    document.getElementById("clinicNameInput").addEventListener("input", (e) => {
-      guardarCampo(STORAGE_KEYS.name, e.target.value);
-    });
-
-    document.getElementById("clinicSubtitleInput").addEventListener("input", (e) => {
-      guardarCampo(STORAGE_KEYS.subtitle, e.target.value);
-    });
-
-    document.getElementById("clinicContactInput").addEventListener("input", (e) => {
-      guardarCampo(STORAGE_KEYS.contact, e.target.value);
-    });
+    document.getElementById("clinicNameInput").addEventListener("input", (e) => guardarCampo(STORAGE_KEYS.name, e.target.value));
+    document.getElementById("clinicSubtitleInput").addEventListener("input", (e) => guardarCampo(STORAGE_KEYS.subtitle, e.target.value));
+    document.getElementById("clinicContactInput").addEventListener("input", (e) => guardarCampo(STORAGE_KEYS.contact, e.target.value));
 
     document.getElementById("logoInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
@@ -575,11 +593,7 @@
     }
 
     function restablecerDatosConsultorio() {
-      localStorage.removeItem(STORAGE_KEYS.name);
-      localStorage.removeItem(STORAGE_KEYS.subtitle);
-      localStorage.removeItem(STORAGE_KEYS.contact);
-      localStorage.removeItem(STORAGE_KEYS.logo);
-
+      Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
       document.getElementById("clinicNameInput").value = "";
       document.getElementById("clinicSubtitleInput").value = "";
       document.getElementById("clinicContactInput").value = "";
@@ -603,129 +617,44 @@
 
       const planes = {
         normal: {
-          tratamiento: [
-            "No requiere tratamiento farmacológico tiroideo.",
-            "Mantener seguimiento rutinario según edad, embarazo o factores de riesgo."
-          ],
-          toma: [
-            "No aplica medicación.",
-            "Si ya toma levotiroxina en control, continuar con su misma dosis y horario."
-          ],
-          estudios: [
-            "Ningún estudio de gabinete urgente requerido si no hay nódulos palpables ni bocio.",
-            "Control de TSH en 6–12 meses solo si existen síntomas o antecedentes familiares."
-          ]
+          tratamiento: ["No requiere tratamiento farmacológico tiroideo.", "Mantener seguimiento rutinario según edad, embarazo o factores de riesgo."],
+          toma: ["No aplica medicación.", "Si ya toma levotiroxina en control, continuar con su misma dosis y horario."],
+          estudios: ["Ningún estudio de gabinete urgente requerido si no hay nódulos palpables ni bocio.", "Control de TSH en 6–12 meses solo si existen síntomas o antecedentes familiares."]
         },
         hipo_subclinico_leve: {
-          tratamiento: [
-            "Valorar observación y repetir TSH + T4L en 6–12 semanas antes de iniciar fármaco.",
-            "Considerar inicio de Levotiroxina (25–50 mcg/día vía oral) si hay síntomas, embarazo, deseo gestacional, anticuerpos anti-TPO positivos o dislipidemia."
-          ],
-          toma: [
-            "Tomar en ayunas, 30 a 60 minutos antes del desayuno, solo con agua simple.",
-            "Separar al menos 4 horas de calcio, hierro, antiácidos, omeprazol o soya.",
-            "No suspender ni modificar la dosis sin control médico."
-          ],
-          estudios: [
-            "Ultrasonido (ecografía) de tiroides con Doppler en caso de bocio o sospecha de tiroiditis.",
-            "Laboratorio complementario: anticuerpos anti-TPO y perfil de lípidos."
-          ]
+          tratamiento: ["Valorar observación y repetir TSH + T4L en 6–12 semanas antes de iniciar fármaco.", "Considerar inicio de Levotiroxina (25–50 mcg/día vía oral) si hay síntomas, embarazo, deseo gestacional, anticuerpos anti-TPO positivos o dislipidemia."],
+          toma: ["Tomar en ayunas, 30 a 60 minutos antes del desayuno, solo con agua simple.", "Separar al menos 4 horas de calcio, hierro, antiácidos, omeprazol o soya.", "No suspender ni modificar la dosis sin control médico."],
+          estudios: ["Ultrasonido (ecografía) de tiroides con Doppler en caso de bocio o sospecha de tiroiditis.", "Laboratorio complementario: anticuerpos anti-TPO y perfil de lípidos."]
         },
         hipo_subclinico_severo: {
-          tratamiento: [
-            "Se recomienda iniciar Levotiroxina vía oral (generalmente 25–50 mcg/día e ir titulando, o 1.6 mcg/kg/día en pacientes jóvenes sanos).",
-            `Referencia de dosis plena: ${dosisCompleta}`,
-            "En adultos mayores o con cardiopatía, iniciar con 12.5–25 mcg/día y ajustar cada 4–6 semanas."
-          ],
-          toma: [
-            "Tomar todos los días en ayunas, 30 a 60 minutos antes del desayuno, con agua simple.",
-            "Evitar café, leche, calcio, hierro, multivitamínicos o antiácidos por lo menos 4 horas después.",
-            "Control de TSH y T4 Libre en 6–8 semanas para ajuste de dosis."
-          ],
-          estudios: [
-            "Ultrasonido (ecografía) de tiroides con Doppler color.",
-            "Laboratorio complementario: anticuerpos anti-TPO y anti-tiroglobulina, biometría hemática y perfil lipídico."
-          ]
+          tratamiento: ["Se recomienda iniciar Levotiroxina vía oral (generalmente 25–50 mcg/día e ir titulando, o 1.6 mcg/kg/día en pacientes jóvenes sanos).", `Referencia de dosis plena: ${dosisCompleta}`, "En adultos mayores o con cardiopatía, iniciar con 12.5–25 mcg/día y ajustar cada 4–6 semanas."],
+          toma: ["Tomar todos los días en ayunas, 30 a 60 minutos antes del desayuno, con agua simple.", "Evitar café, leche, calcio, hierro, multivitamínicos o antiácidos por lo menos 4 horas después.", "Control de TSH y T4 Libre en 6–8 semanas para ajuste de dosis."],
+          estudios: ["Ultrasonido (ecografía) de tiroides con Doppler color.", "Laboratorio complementario: anticuerpos anti-TPO y anti-tiroglobulina, biometría hemática y perfil lipídico."]
         },
         hipo_manifiesto: {
-          tratamiento: [
-            "Tratamiento de elección: Levotiroxina sódica vía oral.",
-            `Dosis sugerida de referencia: ${dosisCompleta}`,
-            "En mayores de 60 años o con cardiopatía isquémica, iniciar bajo (12.5–25 mcg/día) y titular gradualmente cada 4–6 semanas."
-          ],
-          toma: [
-            "Ingerir en ayunas estrictas, 30 a 60 minutos antes del primer alimento, únicamente con agua.",
-            "Separar 4 horas de hierro, calcio, antiácidos, colestiramina o inhibidores de bomba de protones.",
-            "Mantener misma marca y horario constante; repetir TSH y T4L a las 6–8 semanas."
-          ],
-          estudios: [
-            "Ultrasonido (ecografía) de tiroides con Doppler color.",
-            "Electrocardiograma (ECG) si hay bradicardia, edad avanzada o riesgo cardiovascular.",
-            "Laboratorio complementario: anticuerpos anti-TPO, perfil de lípidos y biometría hemática."
-          ]
+          tratamiento: ["Tratamiento de elección: Levotiroxina sódica vía oral.", `Dosis sugerida de referencia: ${dosisCompleta}`, "En mayores de 60 años o con cardiopatía isquémica, iniciar bajo (12.5–25 mcg/día) y titular gradualmente cada 4–6 semanas."],
+          toma: ["Ingerir en ayunas estrictas, 30 a 60 minutos antes del primer alimento, únicamente con agua.", "Separar 4 horas de hierro, calcio, antiácidos, colestiramina o inhibidores de bomba de protones.", "Mantener misma marca y horario constante; repetir TSH y T4L a las 6–8 semanas."],
+          estudios: ["Ultrasonido (ecografía) de tiroides con Doppler color.", "Electrocardiograma (ECG) si hay bradicardia, edad avanzada o riesgo cardiovascular.", "Laboratorio complementario: anticuerpos anti-TPO, perfil de lípidos y biometría hemática."]
         },
         hiper_subclinico_leve: {
-          tratamiento: [
-            "Vigilancia clínica y repetir perfil tiroideo en 6–12 semanas para confirmar persistencia.",
-            "Valorar betabloqueador (ej. propranolol 10–20 mg c/8–12 h o atenolol 25 mg/día) si hay palpitaciones o temblor, salvo contraindicación."
-          ],
-          toma: [
-            "Si se indica betabloqueador, tomar con o después de los alimentos a la misma hora.",
-            "Evitar estimulantes (cafeína excesiva, bebidas energéticas) y medicamentos con yodo."
-          ],
-          estudios: [
-            "Ultrasonido (ecografía) de tiroides con Doppler color.",
-            "Considerar gammagrama tiroideo (Tc-99m o I-123) si la supresión persiste o hay nódulos.",
-            "Electrocardiograma (ECG) en adultos mayores o con riesgo de fibrilación auricular."
-          ]
+          tratamiento: ["Vigilancia clínica y repetir perfil tiroideo en 6–12 semanas para confirmar persistencia.", "Valorar betabloqueador (ej. propranolol 10–20 mg c/8–12 h o atenolol 25 mg/día) si hay palpitaciones o temblor, salvo contraindicación."],
+          toma: ["Si se indica betabloqueador, tomar con o después de los alimentos a la misma hora.", "Evitar estimulantes (cafeína excesiva, bebidas energéticas) y medicamentos con yodo."],
+          estudios: ["Ultrasonido (ecografía) de tiroides con Doppler color.", "Considerar gammagrama tiroideo (Tc-99m o I-123) si la supresión persiste o hay nódulos.", "Electrocardiograma (ECG) en adultos mayores o con riesgo de fibrilación auricular."]
         },
         hiper_subclinico_severo: {
-          tratamiento: [
-            "Valorar tratamiento antitiroideo (ej. Metimazol 5–10 mg/día o ajuste por especialista) especialmente en mayores de 65 años, osteoporosis o cardiopatía.",
-            "Considerar betabloqueador (ej. propranolol 10–40 mg c/8 h) para control de síntomas adrenérgicos."
-          ],
-          toma: [
-            "Metimazol: puede tomarse con alimentos para reducir molestias gástricas, preferiblemente a la misma hora.",
-            "Vigilar y reportar de inmediato fiebre, dolor de garganta, úlceras bucales o coloración amarilla en piel/ojos."
-          ],
-          estudios: [
-            "Ultrasonido (ecografía) de tiroides con Doppler color.",
-            "Gammagrama tiroideo con captación de yodo/tecnecio para diferenciar causa (Graves vs nódulo tóxico vs tiroiditis).",
-            "Electrocardiograma (ECG) y densitometría ósea si existe factor de riesgo.",
-            "Laboratorio: anticuerpos anti-receptor de TSH (TRAb), biometría hemática y pruebas de función hepática."
-          ]
+          tratamiento: ["Valorar tratamiento antitiroideo (ej. Metimazol 5–10 mg/día o ajuste por especialista) especialmente en mayores de 65 años, osteoporosis o cardiopatía.", "Considerar betabloqueador (ej. propranolol 10–40 mg c/8 h) para control de síntomas adrenérgicos."],
+          toma: ["Metimazol: puede tomarse con alimentos para reducir molestias gástricas, preferiblemente a la misma hora.", "Vigilar y reportar de inmediato fiebre, dolor de garganta, úlceras bucales o coloración amarilla en piel/ojos."],
+          estudios: ["Ultrasonido (ecografía) de tiroides con Doppler color.", "Gammagrama tiroideo con captación de yodo/tecnecio para diferenciar causa.", "Electrocardiograma (ECG) y densitometría ósea si existe factor de riesgo.", "Laboratorio: TRAb, biometría hemática y pruebas de función hepática."]
         },
         hiper_manifiesto: {
-          tratamiento: [
-            "Antitiroideo de elección: Metimazol vía oral (10–30 mg/día dividido o en dosis única según severidad de T4L/T3L). En 1.er trimestre de embarazo preferir Propiltiouracilo (PTU) según criterio de especialista.",
-            "Control sintomático con betabloqueador (ej. propranolol 20–40 mg c/6–8 h o atenolol 25–50 mg/día) si no hay contraindicación."
-          ],
-          toma: [
-            "Tomar Metimazol preferiblemente con alimentos y a la misma hora cada día.",
-            "Acudir a urgencias si presenta fiebre alta, odinofagia intensa (riesgo de agranulocitosis) o ictericia.",
-            "Repetir T4 Libre y T3 Libre cada 4–6 semanas al inicio del tratamiento."
-          ],
-          estudios: [
-            "Ultrasonido (ecografía) de tiroides con Doppler color.",
-            "Gammagrama tiroideo (Tc-99m o I-123) si no hay embarazo ni lactancia.",
-            "Electrocardiograma (ECG) para descartar arritmias (fibrilación auricular).",
-            "Laboratorio: TRAb (anti-receptor de TSH), biometría hemática basal y pruebas de función hepática."
-          ]
+          tratamiento: ["Antitiroideo de elección: Metimazol vía oral (10–30 mg/día según severidad). En 1.er trimestre de embarazo preferir PTU según criterio de especialista.", "Control sintomático con betabloqueador (ej. propranolol 20–40 mg c/6–8 h o atenolol 25–50 mg/día) si no hay contraindicación."],
+          toma: ["Tomar Metimazol preferiblemente con alimentos y a la misma hora cada día.", "Acudir a urgencias si presenta fiebre alta, odinofagia intensa o ictericia.", "Repetir T4 Libre y T3 Libre cada 4–6 semanas al inicio del tratamiento."],
+          estudios: ["Ultrasonido (ecografía) de tiroides con Doppler color.", "Gammagrama tiroideo (Tc-99m o I-123) si no hay embarazo ni lactancia.", "Electrocardiograma (ECG) para descartar arritmias.", "Laboratorio: TRAb, biometría hemática basal y pruebas de función hepática."]
         },
         alteracion_periferica: {
-          tratamiento: [
-            "No iniciar tratamiento definitivo hasta confirmar con un nuevo estudio y descartar interferencias o causas centrales/no tiroideas.",
-            "Valoración conjunta con Endocrinología / Medicina Interna."
-          ],
-          toma: [
-            "No suspender medicación actual sin indicación médica.",
-            "Evitar suplementos con biotina 48–72 horas antes de repetir los análisis de laboratorio."
-          ],
-          estudios: [
-            "Repetir perfil tiroideo completo (TSH, T4L, T3L y T4 total) en otro laboratorio de referencia.",
-            "Ultrasonido de tiroides si hay hallazgos palpatorios.",
-            "Valorar RM de hipófisis/silla turca únicamente si se confirma patrón central."
-          ]
+          tratamiento: ["No iniciar tratamiento definitivo hasta confirmar con un nuevo estudio y descartar interferencias.", "Valoración conjunta con Endocrinología / Medicina Interna."],
+          toma: ["No suspender medicación actual sin indicación médica.", "Evitar suplementos con biotina 48–72 horas antes de repetir los análisis."],
+          estudios: ["Repetir perfil tiroideo completo (TSH, T4L, T3L y T4 total) en otro laboratorio de referencia.", "Ultrasonido de tiroides si hay hallazgos palpatorios.", "Valorar RM de hipófisis/silla turca únicamente si se confirma patrón central."]
         }
       };
 
@@ -759,71 +688,53 @@
       const eT4 = estadoHormona(t4lVal, RANGOS.t4l.min, RANGOS.t4l.max);
       const eT3 = estadoHormona(t3lVal, RANGOS.t3l.min, RANGOS.t3l.max);
 
-      let diagnostico = "";
-      let anormalidad = "";
-      let clase = "normal";
-      let clavePlan = "normal";
-      let detallePerifericas = "";
+      let diagnostico = "", anormalidad = "", clase = "normal", clavePlan = "normal", detallePerifericas = "";
 
       if (tshVal < t.hiperSeveroMin) {
         diagnostico = "Hipertiroidismo subclínico / supresión marcada";
         anormalidad = "Supresión por debajo de 0.01 mUI/L";
-        clase = "danger";
-        clavePlan = "hiper_subclinico_severo";
+        clase = "danger"; clavePlan = "hiper_subclinico_severo";
       } else if (tshVal >= t.hiperSeveroMin && tshVal <= t.hiperSeveroMax) {
         diagnostico = "Hipertiroidismo subclínico severo";
         anormalidad = "Supresión (0.01 – 0.09 mUI/L)";
-        clase = "danger";
-        clavePlan = "hiper_subclinico_severo";
+        clase = "danger"; clavePlan = "hiper_subclinico_severo";
       } else if (tshVal >= t.hiperLeveMin && tshVal < t.normalMin) {
         diagnostico = "Hipertiroidismo subclínico leve";
         anormalidad = "Rango subnormal (0.10 – 0.40 mUI/L)";
-        clase = "warn";
-        clavePlan = "hiper_subclinico_leve";
+        clase = "warn"; clavePlan = "hiper_subclinico_leve";
       } else if (tshVal >= t.normalMin && tshVal <= t.normalMax) {
         diagnostico = "Normal (Eutiroideo)";
         anormalidad = "Dentro del rango normal (0.37 – 4.70 mUI/L)";
-        clase = "normal";
-        clavePlan = "normal";
+        clase = "normal"; clavePlan = "normal";
       } else if (tshVal > t.normalMax && tshVal <= t.hipoLeveMax) {
         diagnostico = "Hipotiroidismo subclínico leve";
         anormalidad = "Elevación moderada (4.50 – 9.90 mUI/L)";
-        clase = "warn";
-        clavePlan = "hipo_subclinico_leve";
+        clase = "warn"; clavePlan = "hipo_subclinico_leve";
       } else if (tshVal >= t.hipoSeveroMin && tshVal <= t.hipoSeveroMax) {
         diagnostico = "Hipotiroidismo subclínico severo";
         anormalidad = "Elevación severa (10.00 – 20.00 mUI/L)";
-        clase = "danger";
-        clavePlan = "hipo_subclinico_severo";
+        clase = "danger"; clavePlan = "hipo_subclinico_severo";
       } else {
         diagnostico = "Hipotiroidismo con elevación muy severa";
         anormalidad = "TSH superior a 20.00 mUI/L";
-        clase = "danger";
-        clavePlan = "hipo_manifiesto";
+        clase = "danger"; clavePlan = "hipo_manifiesto";
       }
 
       if (eT4 !== "no_ingresado" || eT3 !== "no_ingresado") {
         const partes = [];
-        if (eT4 !== "no_ingresado") {
-          partes.push(`T4L: ${t4lVal.toFixed(2)} ng/dL (${eT4})`);
-        }
-        if (eT3 !== "no_ingresado") {
-          partes.push(`T3L: ${t3lVal.toFixed(2)} pg/mL (${eT3})`);
-        }
+        if (eT4 !== "no_ingresado") partes.push(`T4L: ${t4lVal.toFixed(2)} ng/dL (${eT4})`);
+        if (eT3 !== "no_ingresado") partes.push(`T3L: ${t3lVal.toFixed(2)} pg/mL (${eT3})`);
         detallePerifericas = partes.join(" | ");
 
         if (tshVal < t.normalMin && (eT4 === "alto" || eT3 === "alto")) {
           diagnostico = "Hipertiroidismo manifiesto (clínico)";
-          clase = "danger";
-          clavePlan = "hiper_manifiesto";
+          clase = "danger"; clavePlan = "hiper_manifiesto";
         } else if (tshVal > t.normalMax && (eT4 === "bajo" || eT3 === "bajo")) {
           diagnostico = "Hipotiroidismo manifiesto (primario)";
-          clase = "danger";
-          clavePlan = "hipo_manifiesto";
+          clase = "danger"; clavePlan = "hipo_manifiesto";
         } else if (tshVal >= t.normalMin && tshVal <= t.normalMax && (eT4 === "bajo" || eT4 === "alto" || eT3 === "bajo" || eT3 === "alto")) {
           diagnostico = "TSH normal con hormonas periféricas alteradas (requiere valoración clínica)";
-          clase = "warn";
-          clavePlan = "alteracion_periferica";
+          clase = "warn"; clavePlan = "alteracion_periferica";
         }
       }
 
@@ -879,16 +790,11 @@
 
     function compartirWhatsApp() {
       if (!ultimoResumenTexto) return;
-      const url = `https://wa.me/?text=${encodeURIComponent(ultimoResumenTexto)}`;
-      window.open(url, "_blank");
+      window.open(`https://wa.me/?text=${encodeURIComponent(ultimoResumenTexto)}`, "_blank");
     }
 
     function limpiar() {
-      document.getElementById("paciente").value = "";
-      document.getElementById("peso").value = "";
-      document.getElementById("tsh").value = "";
-      document.getElementById("t4l").value = "";
-      document.getElementById("t3l").value = "";
+      ["paciente", "peso", "tsh", "t4l", "t3l"].forEach(id => document.getElementById(id).value = "");
       document.getElementById("resultado").style.display = "none";
       document.getElementById("resultado").innerHTML = "";
       document.getElementById("planClinico").style.display = "none";

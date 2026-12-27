@@ -1,0 +1,26 @@
+{
+  "name": "Calculadora de Perfil Tiroideo",
+  "short_name": "Tiroides Calc",
+  "description": "Calculadora clínica de perfil tiroideo con interpretación automática, sugerencia de tratamiento, dosis y estudios de gabinete.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0f766e",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
